@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Station Weekly Temperature Forecast - D3</title>
+
+    <!-- Import D3.js -->
+    <script src="https://d3js.org/d3.v4.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #243447;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        #chart {
+            background-color: white;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .axis path,
+        .axis line {
+            stroke: #888;
+        }
+
+        .axis text {
+            font-size: 12px;
+            fill: #444;
+        }
+
+        .grid line {
+            stroke: #ddd;
+            stroke-dasharray: 3,3;
+        }
+
+        .grid path {
+            display: none;
+        }
+
+        .high-line {
+            fill: none;
+            stroke: #e4572e;
+            stroke-width: 3;
+        }
+
+        .low-line {
+            fill: none;
+            stroke: #247ba0;
+            stroke-width: 3;
+        }
+
+        .high-point {
+            fill: #e4572e;
+        }
+
+        .low-point {
+            fill: #247ba0;
+        }
+
+        .legend {
+            font-size: 14px;
+        }
+
+        .axis-label {
+            font-size: 14px;
+            fill: #333;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #243447;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>College Station Weekly Temperature Forecast</h1>
+    <p>Weekly High and Low Temperatures (°F)</p>
+
+    <div id="chart"></div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Temperature data
+        var data = [
+            { day: "Sat", high: 82, low: 67 },
+            { day: "Sun", high: 81, low: 59 },
+            { day: "Mon", high: 81, low: 50 },
+            { day: "Tue", high: 70, low: 47 },
+            { day: "Wed", high: 77, low: 51 },
+            { day: "Thu", high: 78, low: 60 },
+            { day: "Fri", high: 79, low: 66 },
+            { day: "Sat", high: 80, low: 66 }
+        ];
+
+        // Chart dimensions
+        var margin = { top: 40, right: 40, bottom: 65, left: 65 };
+        var width = 850 - margin.left - margin.right;
+        var height = 450 - margin.top - margin.bottom;
+
+        // Create SVG
+        var svg = d3.select("#chart")
+            .append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform",
+                "translate(" + margin.left + "," + margin.top + ")");
+
+        // X scale
+        var x = d3.scalePoint()
+            .domain(data.map(function(d) { return d.day; }))
+            .range([0, width]);
+
+        // Y scale
+        var y = d3.scaleLinear()
+            .domain([40, 90])
+            .range([height, 0]);
+
+        // Add horizontal gridlines
+        svg.append("g")
+            .attr("class", "grid")
+            .call(d3.axisLeft(y)
+                .tickSize(-width)
+                .tickFormat(""));
+
+        // Add X axis
+        svg.append("g")
+            .attr("class", "axis")
+            .attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x));
+
+        // Add Y axis
+        svg.append("g")
+            .attr("class", "axis")
+            .call(d3.axisLeft(y));
+
+        // High temperature line
+        var highLine = d3.line()
+            .x(function(d) { return x(d.day); })
+            .y(function(d) { return y(d.high); });
+
+        // Low temperature line
+        var lowLine = d3.line()
+            .x(function(d) { return x(d.day); })
+            .y(function(d) { return y(d.low); });
+
+        // Draw high temperature line
+        svg.append("path")
+            .datum(data)
+            .attr("class", "high-line")
+            .attr("d", highLine);
+
+        // Draw low temperature line
+        svg.append("path")
+            .datum(data)
+            .attr("class", "low-line")
+            .attr("d", lowLine);
+
+        // Tooltip
+        var tooltip = d3.select("#tooltip");
+
+        // Add high temperature points
+        svg.selectAll(".high-point")
+            .data(data)
+            .enter()
+            .append("circle")
+            .attr("class", "high-point")
+            .attr("cx", function(d) { return x(d.day); })
+            .attr("cy", function(d) { return y(d.high); })
+            .attr("r", 5)
+            .on("mouseover", function(d) {
+                tooltip.style("opacity", 1)
+                    .html(d.day + " High: " + d.high + "°F");
+            })
+            .on("mousemove", function() {
+                tooltip.style("left", (d3.event.pageX + 10) + "px")
+                    .style("top", (d3.event.pageY - 30) + "px");
+            })
+            .on("mouseout", function() {
+                tooltip.style("opacity", 0);
+            });
+
+        // Add low temperature points
+        svg.selectAll(".low-point")
+            .data(data)
+            .enter()
+            .append("circle")
+            .attr("class", "low-point")
+            .attr("cx", function(d) { return x(d.day); })
+            .attr("cy", function(d) { return y(d.low); })
+            .attr("r", 5)
+            .on("mouseover", function(d) {
+                tooltip.style("opacity", 1)
+                    .html(d.day + " Low: " + d.low + "°F");
+            })
+            .on("mousemove", function() {
+                tooltip.style("left", (d3.event.pageX + 10) + "px")
+                    .style("top", (d3.event.pageY - 30) + "px");
+            })
+            .on("mouseout", function() {
+                tooltip.style("opacity", 0);
+            });
+
+        // Y axis label
+        svg.append("text")
+            .attr("class", "axis-label")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -45)
+            .style("text-anchor", "middle")
+            .text("Temperature (°F)");
+
+        // X axis label
+        svg.append("text")
+            .attr("class", "axis-label")
+            .attr("x", width / 2)
+            .attr("y", height + 50)
+            .style("text-anchor", "middle")
+            .text("Day of the Week");
+
+        // Legend
+        var legend = svg.append("g")
+            .attr("class", "legend")
+            .attr("transform", "translate(" + (width - 160) + ", -20)");
+
+        legend.append("line")
+            .attr("x1", 0)
+            .attr("x2", 20)
+            .attr("y1", 0)
+            .attr("y2", 0)
+            .attr("stroke", "#e4572e")
+            .attr("stroke-width", 3);
+
+        legend.append("text")
+            .attr("x", 27)
+            .attr("y", 4)
+            .text("High Temperature");
+
+        legend.append("line")
+            .attr("x1", 0)
+            .attr("x2", 20)
+            .attr("y1", 20)
+            .attr("y2", 20)
+            .attr("stroke", "#247ba0")
+            .attr("stroke-width", 3);
+
+        legend.append("text")
+            .attr("x", 27)
+            .attr("y", 24)
+            .text("Low Temperature");
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>College Station Weekly Temperature Forecast - Highcharts</title>
+
+    <!-- Import Highcharts libraries -->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/series-label.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        #container {
+            min-width: 310px;
+            max-width: 950px;
+            height: 500px;
+            margin: 20px auto;
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="container"></div>
+
+    <script>
+
+        Highcharts.chart('container', {
+
+            chart: {
+                type: 'line',
+                backgroundColor: '#ffffff'
+            },
+
+            title: {
+                text: 'College Station Weekly Temperature Forecast'
+            },
+
+            subtitle: {
+                text: 'Weekly High and Low Temperatures'
+            },
+
+            xAxis: {
+                categories: [
+                    'Sat', 'Sun', 'Mon', 'Tue',
+                    'Wed', 'Thu', 'Fri', 'Sat'
+                ],
+                title: {
+                    text: 'Day of the Week'
+                }
+            },
+
+            yAxis: {
+                title: {
+                    text: 'Temperature (°F)'
+                },
+                min: 40,
+                max: 90
+            },
+
+            tooltip: {
+                valueSuffix: ' °F',
+                shared: true
+            },
+
+            legend: {
+                layout: 'horizontal',
+                align: 'center',
+                verticalAlign: 'bottom'
+            },
+
+            plotOptions: {
+                series: {
+                    marker: {
+                        enabled: true,
+                        radius: 5
+                    }
+                }
+            },
+
+            series: [{
+                name: 'High Temperature',
+                color: '#e4572e',
+                data: [82, 81, 81, 70, 77, 78, 79, 80]
+            }, {
+                name: 'Low Temperature',
+                color: '#247ba0',
+                data: [67, 59, 50, 47, 51, 60, 66, 66]
+            }]
+
+        });
+
+    </script>
+
+</body>
+</html>
